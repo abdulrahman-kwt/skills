@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>عدسة الأشعة</title>
+<style>
+html,body{margin:0;height:100%;background:#0e1118;font-family:-apple-system,"Segoe UI",Tahoma,sans-serif}
+#wrap{height:100%;display:flex;align-items:center;justify-content:center}
+canvas{width:min(100vw,calc(100vh * 9 / 16));height:auto;aspect-ratio:9/16;touch-action:none;cursor:none}
+#bar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px}
+button{font:600 15px inherit;padding:10px 16px;border-radius:999px;border:1px solid #ffffff33;background:#0e1118e6;color:#fff;cursor:pointer}
+button.on{background:#ff4b3a;border-color:#ff4b3a}
+</style></head><body>
+<div id="wrap"><canvas id="c" width="1080" height="1920"></canvas></div>
+<div id="bar"><button id="auto">تلقائي</button><button id="rec">سجّل 12 ثانية</button></div>
+<script>
+// ═══ الإعداد: هذا الجزء الوحيد اللي يتغير لكل صورة ═══
+const CONFIG = {
+  photo: 'photo.jpg',        // الصورة الأصلية
+  xray: 'xray.jpg',          // نسخة الأشعة (نفس المقاس بالضبط)
+  autoBg: true,              // true: لون الخلفية ينقرا من الصورة بروحه. false: ياخذ اللونين اللي تحت
+  photoBg: '#FEAA57',        // لون خلفية الصورة (ينستخدم إذا autoBg: false)
+  xrayBg: '#171E2E',         // لون خلفية الأشعة (ينستخدم إذا autoBg: false)
+  feather: 160,              // نعومة حافة الصورة. كبّره إذا حافة الصورة تبين
+  title: '',                 // عنوان فوق (اختياري)
+  lens: 190,                 // نص قطر العدسة. صغّره (مثلاً 120) إذا الشي صغير أو الأسامي قريبة من بعض
+  zoom: 1.12,                // تكبير اللي داخل العدسة
+  // الأسامي: x و y من 0 لين 1 على الصورة. تطلع لما العدسة توصلها. خلها فاضية [] إذا ما تبي.
+  labels: [
+    // { x: 0.63, y: 0.25, name: 'السنام', desc: 'دهن، مو ماي', color: '#FFD23F' },
+  ],
+};
+// ═══════════════════════════════════════════════════════
+const C = document.getElementById('c'), X = C.getContext('2d'), W = 1080, H = 1920, TAU = Math.PI * 2;
+const img = s => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('ما لقيت ' + s)); i.src = s; });
+let P, XR, box, auto = true, ptr = null, lens = { x: W / 2, y: H / 2 }, t0 = performance.now();
+const ease = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+const toScreen = l => ({ x: box.x + l.x * box.w, y: box.y + l.y * box.h });
+
+function autoPos(t) {
+  const L = CONFIG.labels;
+  if (L.length) { const seg = 2.4, tt = t + seg * .55, i = Math.floor(tt / seg) % L.length, u = (tt % seg) / seg, a = toScreen(L[(i + L.length - 1) % L.length]), b = toScreen(L[i]), k = ease(Math.min(1, u / .45)); return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k }; }
+  return { x: box.x + box.w * (.5 + .3 * Math.sin(t * .9)), y: box.y + box.h * (.5 + .32 * Math.sin(t * .63 + 1)) };
+}
+function feather(x, y, w, h, col, f) {
+  for (const [x0, y0, x1, y1, r] of [[x, y, x, y + f, [x, y, w, f]], [x, y + h, x, y + h - f, [x, y + h - f, w, f]], [x, y, x + f, y, [x, y, f, h]], [x + w, y, x + w - f, y, [x + w - f, y, f, h]]]) {
+    const g = X.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, col); g.addColorStop(1, col + '00'); X.fillStyle = g; X.fillRect(...r); }
+}
+function pill(str, sub, cx, cy, col, a) {
+  X.save(); X.globalAlpha = a; X.direction = 'rtl'; X.textAlign = 'right';
+  X.font = '700 40px sans-serif'; const w1 = X.measureText(str).width; X.font = '500 30px sans-serif'; const w2 = sub ? X.measureText(sub).width : 0;
+  const w = Math.max(w1, w2) + 100, h = sub ? 112 : 76, x = Math.max(40, Math.min(W - 40 - w, cx - w / 2)), y = cy - h / 2;
+  X.shadowColor = '#0006'; X.shadowBlur = 18; X.fillStyle = '#0e1118ee'; X.beginPath(); X.roundRect(x, y, w, h, 24); X.fill(); X.shadowBlur = 0;
+  X.fillStyle = col || '#58C4FF'; X.beginPath(); X.arc(x + w - 34, y + 38, 9, 0, TAU); X.fill();
+  X.fillStyle = '#fff'; X.font = '700 40px sans-serif'; X.fillText(str, x + w - 58, y + 52);
+  if (sub) { X.fillStyle = '#C9D2DF'; X.font = '500 30px sans-serif'; X.fillText(sub, x + w - 58, y + 94); }
+  X.restore(); return { x, y, w, h };
+}
+function frame(now) {
+  const t = (now - t0) / 1000, R = CONFIG.lens, m = CONFIG.zoom;
+  const tg0 = auto || !ptr ? autoPos(t) : ptr, tg = { x: Math.max(R + 22, Math.min(W - R - 22, tg0.x)), y: Math.max(R + 22, Math.min(H - R - 22, tg0.y)) };   // العدسة ما تطلع برا الصفحة
+  if (!lens.init) { lens.x = tg.x; lens.y = tg.y; lens.init = true; }
+  lens.x += (tg.x - lens.x) * .18; lens.y += (tg.y - lens.y) * .18;
+  X.fillStyle = CONFIG.photoBg; X.fillRect(0, 0, W, H);
+  X.drawImage(P, box.x, box.y, box.w, box.h); feather(box.x, box.y, box.w, box.h, CONFIG.photoBg, CONFIG.feather || 160);
+  X.save(); X.beginPath(); X.arc(lens.x, lens.y, R, 0, TAU); X.shadowColor = '#0007'; X.shadowBlur = 40; X.fillStyle = CONFIG.xrayBg; X.fill(); X.restore();
+  X.save(); X.beginPath(); X.arc(lens.x, lens.y, R, 0, TAU); X.clip(); X.fillStyle = CONFIG.xrayBg; X.fillRect(0, 0, W, H);
+  const rx = lens.x + (box.x - lens.x) * m, ry = lens.y + (box.y - lens.y) * m; X.drawImage(XR, rx, ry, box.w * m, box.h * m); feather(rx, ry, box.w * m, box.h * m, CONFIG.xrayBg, 40);
+  const v = X.createRadialGradient(lens.x, lens.y, R * .6, lens.x, lens.y, R); v.addColorStop(0, '#0000'); v.addColorStop(1, '#0007'); X.fillStyle = v; X.fillRect(lens.x - R, lens.y - R, 2 * R, 2 * R); X.restore();
+  X.save(); X.shadowColor = '#8cd2ffe6'; X.shadowBlur = 18; X.strokeStyle = '#fff'; X.lineWidth = 4; X.beginPath(); X.arc(lens.x, lens.y, R, 0, TAU); X.stroke(); X.shadowBlur = 0;
+  X.globalAlpha = .45; X.setLineDash([3, 11]); X.lineDashOffset = -t * 30; X.lineWidth = 2; X.beginPath(); X.arc(lens.x, lens.y, R + 16, 0, TAU); X.stroke(); X.restore();
+  let near = null, nd = R * .95; for (const l of CONFIG.labels) { const s = toScreen(l), d = Math.hypot(s.x - lens.x, s.y - lens.y); if (d < nd) { nd = d; near = l; } }   // اسم واحد بكل مرة: الأقرب للعدسة
+  for (const l of CONFIG.labels) { const s = toScreen(l); l._a = (l._a || 0) + ((l === near ? 1 : 0) - (l._a || 0)) * (l === near ? .15 : .35); if (l._a < .02 || (near && l !== near && l._a < .5)) continue;
+    const ax = lens.x + (s.x - lens.x) * m, ay = lens.y + (s.y - lens.y) * m, up = ay > H / 2, py = up ? lens.y - R - 110 : lens.y + R + 110, b = pill(l.name, l.desc, ax, py, l.color, l._a);
+    X.save(); X.globalAlpha = l._a; X.strokeStyle = '#fff'; X.lineWidth = 2.5; X.beginPath(); X.moveTo(ax, ay); X.lineTo(Math.max(b.x + 24, Math.min(b.x + b.w - 24, ax)), up ? b.y + b.h : b.y); X.stroke(); X.fillStyle = l.color || '#58C4FF'; X.beginPath(); X.arc(ax, ay, 7, 0, TAU); X.fill(); X.stroke(); X.restore(); }
+  if (CONFIG.title) { X.save(); X.direction = 'rtl'; X.textAlign = 'center'; X.font = '800 84px sans-serif'; X.fillStyle = '#1b120a'; X.fillText(CONFIG.title, W / 2, 300); X.restore(); }
+  requestAnimationFrame(frame);
+}
+const pos = e => { const r = C.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; };
+C.addEventListener('pointermove', e => { ptr = pos(e); if (auto) setAuto(false); });
+C.addEventListener('pointerdown', e => { ptr = pos(e); setAuto(false); });
+const bA = document.getElementById('auto'), bR = document.getElementById('rec');
+function setAuto(v) { auto = v; bA.classList.toggle('on', v); }
+bA.onclick = () => setAuto(!auto);
+bR.onclick = () => { try { const st = C.captureStream(60), mr = new MediaRecorder(st, { videoBitsPerSecond: 12e6 }), ch = []; mr.ondataavailable = e => ch.push(e.data);
+    mr.onstop = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(ch, { type: mr.mimeType })); a.download = 'lens.webm'; a.click(); bR.classList.remove('on'); bR.textContent = 'سجّل 12 ثانية'; };
+    setAuto(true); t0 = performance.now(); lens.init = false; mr.start(); bR.classList.add('on'); bR.textContent = 'قاعد يسجّل…'; setTimeout(() => mr.stop(), 12000);
+  } catch (e) { alert('التسجيل ما اشتغل. افتح الصفحة من سيرفر محلي (python3 -m http.server) مو من الملف مباشرة.'); } };
+Promise.all([img(CONFIG.photo), img(CONFIG.xray)]).then(([a, b]) => { P = a; XR = b; if (CONFIG.autoBg !== false) try { const k = document.createElement('canvas'); k.width = 40; k.height = 2; const kx = k.getContext('2d', { willReadFrequently: true }); const pick = im => { kx.drawImage(im, 0, im.height * .02, im.width, im.height * .03, 0, 0, 40, 2); const d = kx.getImageData(0, 0, 40, 1).data, ch = c => { const v = []; for (let i = 4; i < 36; i++) v.push(d[i * 4 + c]); v.sort((x, y) => x - y); return v[16]; }; return '#' + [ch(0), ch(1), ch(2)].map(v => v.toString(16).padStart(2, '0')).join(''); }; CONFIG.photoBg = pick(a); CONFIG.xrayBg = pick(b); } catch (e) {} const w = W - 40, h = w * a.height / a.width, hh = Math.min(h, H - 500), ww = hh * a.width / a.height; box = { x: (W - ww) / 2, y: (H - hh) / 2, w: ww, h: hh }; setAuto(true); requestAnimationFrame(frame); })
+  .catch(e => { X.fillStyle = '#fff'; X.font = '40px sans-serif'; X.textAlign = 'center'; X.fillText(e.message, W / 2, H / 2); });
+</script></body></html>
