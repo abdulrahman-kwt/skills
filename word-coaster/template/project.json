@@ -1,0 +1,13 @@
+{
+  "name": "word-coaster",
+  "fps": 60,
+  "width": 1080,
+  "height": 1920,
+  "bpm": 100,
+  "beatsPerBar": 4,
+  "beatOffset": 0,
+  "palette": { "bg": "#E6E6E2", "ink": "#252C3B", "acc": "#FF7A1A", "clay": "#E0651A", "hi": "#346DE8", "mut": "#8A90A0" },
+  "fonts": { "display": "Lalezar", "body": "Readex Pro", "num": "Inter" },
+  "post": { "grain": 0, "vignette": 0 },
+  "scenes": [ { "id": "film", "file": "scenes/film.js", "start": 0, "end": 26 } ]
+}
