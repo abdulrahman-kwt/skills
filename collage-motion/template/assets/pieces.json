@@ -1,0 +1,7 @@
+[
+  {"name":"towers","file":"pieces/towers.png","cx":697,"cy":990,"w":631},
+  {"name":"dhow","file":"pieces/dhow.png","cx":313,"cy":1278,"w":475},
+  {"name":"sea","file":"pieces/sea.png","cx":540,"cy":1501,"w":1092},
+  {"name":"falcon","file":"pieces/falcon.png","cx":284,"cy":773,"w":430},
+  {"name":"perch","file":"pieces/perch.png","cx":533,"cy":760,"w":104,"alt":true}
+]

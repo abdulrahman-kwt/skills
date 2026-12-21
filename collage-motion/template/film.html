@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><title>collage film</title></head>
+<body>
+<script type="module">
+// Starter film: uses every building block once on the Kuwait example. Copy it, keep the skeleton, replace the story.
+import { W, H, createFilm, ready, drawPiece, drawDisc, tag, ring, caption, bubble, stack, seg, ease, lerp, step, win, hump } from '../engine/collage.js';
+
+const DUR = 16; window.DUR = DUR;                                   // film length in seconds
+const { X, img, P } = await createFilm({
+  pieces: 'assets/pieces.json',                                     // P.towers, P.dhow, P.sea, P.falcon, P.perch
+  images: { plate: 'assets/plate.jpg' },                            // the clean background
+  fonts: [{ family: 'Plex', url: '../engine/fonts/IBMPlexSansArabic-Bold.ttf', weight: 700 }],
+});
+const SUN = { cx: 652, cy: 998, r: 286, color: '#D4532D' };         // a flat shape is drawn by code, no picture needed
+
+// ---- the script: sentence, the second each word appears, the second the line leaves
+const CAPS = [
+  ['هذي مو صورة… هذي قطع', [0.4, 0.7, 1.0, 1.7, 2.0], 3.3],
+  ['وكل قطعة تتحرك بروحها', [3.6, 3.9, 4.3, 4.8], 6.6],
+  ['صورة وحدة، وهذي طبقاتها', [6.9, 7.2, 7.9, 8.3], 10.0],
+  ['وتعدّلها بكلمة بالعربي', [10.3, 10.8, 11.2], 13.2],
+  ['الصقر بس اللي تحرك', [13.8, 14.1, 14.4, 14.7], 15.8],
+];
+const ASK = 'خل الصقر يوقف فوق البرج';
+
+window.renderAt = function (t) {
+  const q = step(t);                                                // pieces move in 12 poses a second, like cut paper
+  const up = a => ease.out(seg(q, a, a + 0.35));                    // a piece lifting off the paper from second a
+  const lift = { sun: up(0.5), towers: up(0.8), dhow: up(1.1), falcon: up(1.4) };
+
+  // each piece has ONE clear move of its own
+  const alive = seg(q, 3.4, 3.9) * (1 - seg(q, 6.4, 6.9));
+  const sun = { lift: lift.sun, dy: -34 * alive * hump(q, 3.5, 6.6) };
+  const towers = { lift: lift.towers, dy: -22 * alive * Math.abs(Math.sin((q - 3.5) * 3.2)) };
+  const dhow = { lift: lift.dhow, dx: 46 * alive * Math.sin((q - 3.5) * 1.6), rot: 2.5 * alive * Math.sin(q * 3.1) };
+  const sea = { dx: 6 * Math.sin(q * 2.2) };
+  const falcon = { lift: lift.falcon, rot: -4 * alive * Math.sin(q * 5), dy: -16 * alive * Math.sin(q * 5) };
+
+  // the request: only the falcon answers it
+  const fly = ease.io(seg(q, 12.3, 13.4)), landed = q >= 13.4;
+  if (fly > 0 && !landed) {
+    falcon.dx = (P.perch.cx - P.falcon.cx) * fly; falcon.dy = (P.perch.cy - 40 - P.falcon.cy) * fly - 70 * Math.sin(fly * Math.PI);
+    falcon.rot = -12 * Math.sin(fly * Math.PI); falcon.sc = lerp(1, 0.42, fly); falcon.sy = 1 - 0.13 * (0.5 + 0.5 * Math.sin(q * 26)); falcon.lift = 1;
+  }
+
+  const scene = (X, only) => {                                      // back to front; `only` draws one layer alone (for the stack)
+    if (!only || only === 'paper') X.drawImage(img('plate'), 0, 0, W, H);
+    if (!only || only === 'sun') drawDisc(X, SUN, sun);
+    if (!only || only === 'towers') drawPiece(X, P.towers, towers);
+    if (!only || only === 'boom') drawPiece(X, P.dhow, dhow);
+    if (!only || only === 'sea') drawPiece(X, P.sea, sea);
+    if (!only || only === 'falcon') { if (landed) drawPiece(X, P.perch, { lift: 0.6, sy: 0.86 + 0.14 * ease.back(seg(q, 13.4, 13.7)) }); else drawPiece(X, P.falcon, falcon); }
+  };
+  scene(X);
+
+  // code stickers: they show that code is what moves each piece
+  tag(X, 'sun.rise()', 860, 690, win(t, 3.6, 6.4), { rot: 3 });
+  tag(X, 'towers.hop()', 800, 1260, win(t, 3.8, 6.4));
+  tag(X, 'boom.sail()', 300 + (dhow.dx || 0), 1090, win(t, 4.0, 6.4), { rot: 3 });
+  tag(X, 'falcon.fly()', 300, 570 + (falcon.dy || 0), win(t, 4.2, 6.4));
+
+  // the picture tilts and comes apart into its layers, then closes again
+  const k = ease.io(seg(t, 7.0, 7.5)) * (1 - ease.io(seg(t, 9.3, 9.8)));
+  stack(X, t, ['falcon', 'sea', 'boom', 'towers', 'sun', 'paper'].map(name => ({ name, draw: X => scene(X, name) })), k, { tagAt: 7.5 });
+
+  // the request typed in Arabic, the ring on the piece it is about, then the move
+  bubble(X, ASK, seg(t, 10.9, 12.0), win(t, 10.6, 13.3, 0.3, 0.2), { y: 450, t });
+  ring(X, P.falcon.cx, P.falcon.cy, 240, win(t, 11.9, 12.5));
+  tag(X, 'falcon.moveTo(tower)', 360, 650, win(t, 12.3, 13.6));
+
+  caption(X, t, CAPS, { y: 330 });
+};
+ready();
+</script>
+</body>
+</html>
