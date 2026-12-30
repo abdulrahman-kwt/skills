@@ -1,0 +1,70 @@
+/* شكل الأساليب الثلاثة — هذا مالنا. الموشن نفسه صورة جاهزة من محرك ماجد تنحط داخل #film. */
+@font-face{font-family:Alexandria;font-weight:100 900;src:url(fonts/Alexandria.ttf)}
+@font-face{font-family:Cairo;font-weight:200 1000;src:url(fonts/Cairo.ttf)}
+@font-face{font-family:Changa;font-weight:200 800;src:url(fonts/Changa.ttf)}
+@font-face{font-family:"El Messiri";font-weight:400 700;src:url(fonts/ElMessiri.ttf)}
+@font-face{font-family:Lalezar;src:url(fonts/Lalezar.ttf)}
+@font-face{font-family:Marhey;font-weight:300 700;src:url(fonts/Marhey.ttf)}
+@font-face{font-family:"Noto Kufi Arabic";font-weight:100 900;src:url(fonts/NotoKufiArabic.ttf)}
+@font-face{font-family:"Readex Pro";font-weight:160 700;src:url(fonts/ReadexPro.ttf)}
+@font-face{font-family:"Reem Kufi";font-weight:400 700;src:url(fonts/ReemKufi.ttf)}
+*{box-sizing:border-box;margin:0}html,body{overflow:hidden;background:#000}
+#pg{position:relative;width:1080px;height:1920px;overflow:hidden;direction:rtl;font-family:var(--f),"Readex Pro",sans-serif;background:var(--bg);--ui:"Readex Pro",sans-serif}
+#pg img{display:block}
+h1{position:absolute;right:131px;left:131px;text-align:center;font-weight:400;line-height:1.36;white-space:nowrap}h1 b{font-weight:700}
+.film{position:absolute;overflow:hidden;background:#12100e}.film img{position:absolute;left:0;top:0;width:100%;height:100%}
+.raw{position:absolute;overflow:hidden;background:#000}.raw img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+#prog{position:relative;height:8px;border-radius:4px;background:color-mix(in srgb,var(--soft) 30%,transparent)}#prog i{position:absolute;top:0;height:8px;border-radius:4px;background:var(--a)}
+#by{margin-top:26px;text-align:center;font:500 30px var(--ui);color:var(--soft);white-space:nowrap;direction:ltr}#by:empty{display:none}
+
+/* ── قبل وبعد ── */
+.cards h1{top:158px;font-size:56px;color:var(--ink)}
+.cards .film{left:349px;top:450px;width:600px;height:1067px;border-radius:23px;z-index:2;box-shadow:0 13px 30px #2a201a47}
+.cards .raw{left:131px;top:690px;width:300px;height:533px;border-radius:28px;box-shadow:0 22px 50px #2a201a47}.cards.bw .raw img{filter:grayscale(1) brightness(.92)}
+.cards #up{position:absolute;left:349px;width:600px;top:366px;text-align:center;font:700 54px var(--ui);color:var(--ink)}
+.cards #rl{position:absolute;left:131px;width:218px;top:620px;text-align:center;font:600 42px var(--ui);color:var(--soft)}
+.cards #foot{position:absolute;left:349px;width:600px;top:1548px}
+
+/* ── شريط التقدم والحساب فوق الفريم كله (داخل الشاشة لما الكاميرا داخل · التليفون) ── */
+.over #foot{position:absolute;z-index:9;left:0;top:0;width:1080px;height:1920px;pointer-events:none}
+.over #prog{border-radius:0;height:10px;background:#ffffff22}.over #prog i{border-radius:0;height:10px}
+.over #by{position:absolute;left:50%;transform:translateX(-50%);top:1826px;margin:0;padding:9px 26px 11px;border-radius:30px;background:#000000a6;color:#fff;font-size:31px}
+
+/* ── داخل الشاشة ── */
+.screen{background:#030b0b}.screen h1{top:232px;font-size:60px;font-weight:300;color:#fff;text-shadow:0 2px 18px #000b;z-index:5}
+#cam{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
+#room{position:absolute;left:0;top:0;width:1080px;height:1920px;filter:brightness(.86) contrast(1.07) saturate(1.06)}
+#monw{position:absolute;left:0;top:0;transform-origin:0 0}
+#mon{position:absolute;left:0;top:0;width:1190px;height:1000px;overflow:hidden;direction:rtl;font-family:var(--ui);background:linear-gradient(100deg,#17191af2,#1d1f20f2 60%,#1a1b1cf2)}
+#mon .film{right:42px;top:58px;width:452px;height:804px;border-radius:14px;box-shadow:0 0 0 3px var(--a),0 0 26px color-mix(in srgb,var(--a) 65%,transparent),0 0 90px color-mix(in srgb,var(--a) 36%,transparent)}
+.lb{position:absolute;color:#fff;font-weight:600;font-size:21px}#up2{right:46px;top:17px;color:var(--l)}#tc{left:697px;top:17px;direction:ltr;font-weight:400;color:#f0f0ef;font-variant-numeric:tabular-nums}
+#rl2{right:522px;top:643px;width:328px;display:flex;justify-content:space-between;align-items:baseline;gap:14px;white-space:nowrap}#rl2 span{font-weight:400;font-size:16px;color:#a3a8aa;overflow:hidden;text-overflow:ellipsis;direction:ltr}
+#chat{position:absolute;right:520px;top:58px;width:332px;height:576px;background:#1c1e1f;border-radius:16px;border:1px solid #34383a;color:#f0f0ef;font-size:23px;line-height:1.42;overflow:hidden}
+#top{position:absolute;z-index:3;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;direction:ltr;border-bottom:1px solid #34383a;padding:11px 18px 9px;background:#1c1e1f;font-size:21px}#top b{font-weight:600}#top b i{font-style:normal;color:#d97757;margin-right:7px}#model{color:#9a9fa1;font-size:18px}
+#chat:after{content:'';position:absolute;z-index:2;left:0;right:0;top:50px;height:34px;background:linear-gradient(#1c1e1f 25%,#1c1e1f00)}
+#msgs{position:absolute;left:18px;right:18px;top:68px}#msgs>div{margin-bottom:13px;text-wrap:balance}
+.u{background:#0e0f10;border-radius:14px;padding:9px 13px;margin-left:22px}
+.file{direction:ltr;display:flex;align-items:center;justify-content:flex-end;gap:8px;font-size:17px;color:#e6e7e7;margin-bottom:5px}.file em{font-style:normal;font-size:13px;font-weight:700;background:#3a3e40;border-radius:5px;padding:2px 6px}
+.act{color:#9a9fa1;font-size:19px;display:flex;align-items:center;gap:9px}.act:before{content:"";flex:none;width:18px;height:18px;border-radius:5px;background:var(--a)}
+.step{position:relative;height:46px;margin-top:-5px;color:#9a9fa1;font-size:19px}#msgs>.step{margin-bottom:17px}.step .busy,.step .ok{position:absolute;inset-inline-start:0;top:0;width:240px;line-height:44px;white-space:nowrap;overflow:hidden}.step i{display:inline-block;font-style:normal;color:#d97757;margin-inline-end:8px;line-height:1}
+.pic{position:absolute;inset-inline-end:0;top:-6px;width:32px;height:57px;border-radius:6px;background:#2a2d2f center/cover}
+#in{position:absolute;z-index:3;left:0;right:0;bottom:0;height:112px;background:#1c1e1f;padding:6px 12px}#in>div{height:94px;border-radius:14px;background:#282b2d;border:1px solid #383c3e;color:#8d9294;font-size:20px;padding:9px 14px}
+#in p{direction:ltr;display:flex;align-items:center;justify-content:space-between;margin-top:6px;color:#e6e7e7;font-size:18px}#in u{width:28px;height:28px;border-radius:8px;background:#f1f1f0;position:relative}#in u:after{content:"";position:absolute;inset:8.5px;background:#1c1e1f;border-radius:2px}#in i{font-style:normal;font-size:28px;font-weight:300;line-height:20px;color:#c9cccd}
+#mon .raw{right:520px;top:676px;width:332px;height:187px;border-radius:12px}
+#mcol{position:absolute;right:866px;top:46px;width:170px;height:822px;overflow:hidden}#mcol>div{position:absolute;inset:0}.mm{position:absolute;right:4px;top:0;width:136px;height:242px;border-radius:11px;background:#2a2d2f center/cover;outline:1px solid #ffffff1f;outline-offset:-1px}
+#tl{position:absolute;right:42px;top:884px;width:810px;height:104px;direction:ltr}#tl>*{position:absolute}#tl .tk{top:0;width:1.6px;background:#6c7072}#tl .bk{top:16px;height:32px;border-radius:4px;overflow:hidden}.kw{text-align:center;color:#fff;font-size:15.5px;font-weight:500;line-height:31px;white-space:nowrap}.kw span{display:inline-block}
+#tl .wd{top:53px;height:4.5px;border-radius:3px;background:#a9adae}#tl .wv{width:2.2px;border-radius:2px}#tl .dt{top:97px;width:5.5px;height:5.5px;margin-left:-2.7px;border-radius:50%;background:#e9eaea}
+#ph{top:8px;width:3px;height:96px;margin-left:-1.5px;background:#fff;border-radius:2px;box-shadow:0 0 8px #0009}#ph:before{content:"";position:absolute;left:-6px;top:-5px;width:15px;height:15px;border-radius:5px;background:#fff}
+#gl{position:absolute;inset:0;background:linear-gradient(112deg,#0000 62%,#ffffff07 78%,#0000 92%),linear-gradient(90deg,#0007 0,#0000 26%)}
+#vig{position:absolute;inset:0;z-index:4;background:linear-gradient(#000 0,#000c 7%,#0006 17%,#0000 31%,#0000 80%,#0009 100%)}
+#side{position:absolute;right:1052px;left:42px;top:20px;height:960px;overflow:hidden;color:#f0f0ef;font-size:20px;line-height:1.45}#side b{display:block;font-weight:600;font-size:21px;padding:0 0 12px}#side div{border-radius:10px;padding:7px 8px;margin-bottom:6px;color:#9a9fa1;font-size:17px;font-variant-numeric:tabular-nums;direction:ltr;text-align:center}#side div.on{background:color-mix(in srgb,var(--a) 24%,transparent);color:#fff}
+#full{position:absolute;left:0;top:0;width:1080px;height:1920px;z-index:6;border-radius:0}
+
+/* ── التليفون ── */
+.phone{background:#000}.phone canvas{position:absolute;left:0;top:0;width:1080px;height:1920px}
+
+/* شريط فوق الفيلم */
+.hb{position:absolute;left:0;right:0;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;direction:rtl;padding:13px 20px 9px;font-size:15px;color:#e9eaea;background:linear-gradient(#000a,#0000)}.hb:after{content:'';position:absolute;left:20px;right:20px;bottom:2px;height:1px;background:#ffffff55}.hb b{font-weight:500;direction:ltr}.hb.big{padding:30px 48px 22px;font-size:35px}.hb.big:after{left:48px;right:48px;height:2px}
+/* مؤشر كلود (اقتراح) */
+#cur{position:absolute;left:0;top:0;z-index:6;direction:ltr}#cur i{position:absolute;left:0;top:0;width:0;height:0;border-left:19px solid var(--l);border-top:7px solid transparent;border-bottom:19px solid transparent;transform:rotate(-12deg);filter:drop-shadow(0 2px 4px #000a)}#cur b{position:absolute;left:17px;top:22px;background:var(--a);color:#fff;font-size:15px;font-weight:600;padding:3px 10px 4px;border-radius:5px 12px 12px 12px;box-shadow:0 3px 9px #0008}#cur u{position:absolute;left:-17px;top:-17px;width:34px;height:34px;border-radius:50%;border:2.5px solid var(--l)}
+.hb.lt{color:#1a1c1d;background:none}.hb.lt:after{background:#0000004d}

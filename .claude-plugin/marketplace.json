@@ -3,6 +3,6 @@
   "description": "أدوات عبدالرحمن: كل شي أتعلمه بالـAI، أعلمك إياه",
   "owner": { "name": "Abdulrahman", "url": "https://github.com/abdulrahman-kwt" },
   "plugins": [
-    { "name": "screen-montage", "source": "./claude-montage", "description": "مونتاج الشاشة: حط فيديو واحد يتكلم، قصه بإيدك، واختار شاشته وغرفته، وكلود يمنتجه ريل كامل." }
+    { "name": "screen-montage", "source": "./claude-montage", "description": "موشن مقتطفات (كان اسمها مونتاج الشاشة): حط فيديو واحد يتكلم، واختار الأسلوب، وكلود يطلّعه ريل يشرح الكلام بالموشن." }
   ]
 }
